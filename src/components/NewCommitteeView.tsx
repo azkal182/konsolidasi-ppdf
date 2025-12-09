@@ -1,13 +1,18 @@
 "use client";
 
-import type { DepartmentProposals } from "@/types/types";
+import type { DepartmentProposals, Department } from "@/types/types";
+import { useState } from "react";
 
 interface NewCommitteeViewProps {
     data: DepartmentProposals[];
+    departments: Department[];
     onApprove?: (proposalId: string) => void;
+    onMove?: (proposalId: string, newDepartmentId: string) => void;
 }
 
-export function NewCommitteeView({ data, onApprove }: NewCommitteeViewProps) {
+export function NewCommitteeView({ data, departments, onApprove, onMove }: NewCommitteeViewProps) {
+    const [movingProposal, setMovingProposal] = useState<string | null>(null);
+
     const getStatusBadge = (status: string, isContested: boolean, isKetua: boolean) => {
         const baseClasses = "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium";
 
@@ -113,28 +118,68 @@ export function NewCommitteeView({ data, onApprove }: NewCommitteeViewProps) {
                                         {dept.anggota.map((member) => (
                                             <div
                                                 key={member.id}
-                                                className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-gray-200 shadow-sm"
+                                                className="bg-white rounded-lg px-4 py-3 border border-gray-200 shadow-sm"
                                             >
-                                                <div className="flex items-center gap-3">
-                                                    <div className="h-9 w-9 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white font-semibold text-sm shadow">
-                                                        {member.person.name.charAt(0)}
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="h-9 w-9 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white font-semibold text-sm shadow">
+                                                            {member.person.name.charAt(0)}
+                                                        </div>
+                                                        <span className="font-medium text-gray-900">
+                                                            {member.person.name}
+                                                        </span>
                                                     </div>
-                                                    <span className="font-medium text-gray-900">
-                                                        {member.person.name}
-                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        {getStatusBadge(member.status, member.isContested, false)}
+                                                        {/* Tombol Setujui hanya untuk pending yang tidak contested */}
+                                                        {member.status === "pending" && !member.isContested && onApprove && (
+                                                            <button
+                                                                onClick={() => onApprove(member.id)}
+                                                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white hover:bg-emerald-600 transition-colors shadow-sm"
+                                                            >
+                                                                ✓ Setujui
+                                                            </button>
+                                                        )}
+                                                        {/* Tombol Pindah hanya untuk pending */}
+                                                        {member.status === "pending" && onMove && (
+                                                            <button
+                                                                onClick={() => setMovingProposal(movingProposal === member.id ? null : member.id)}
+                                                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors shadow-sm"
+                                                            >
+                                                                ↔ Pindah
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                <div className="flex items-center gap-2">
-                                                    {getStatusBadge(member.status, member.isContested, false)}
-                                                    {/* Tombol Setujui hanya untuk pending yang tidak contested */}
-                                                    {member.status === "pending" && !member.isContested && onApprove && (
+
+                                                {/* Move dropdown */}
+                                                {movingProposal === member.id && onMove && (
+                                                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
+                                                        <span className="text-sm text-gray-600">Pindahkan ke:</span>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {departments
+                                                                .filter((d) => d.id !== dept.department.id)
+                                                                .map((targetDept) => (
+                                                                    <button
+                                                                        key={targetDept.id}
+                                                                        onClick={() => {
+                                                                            onMove(member.id, targetDept.id);
+                                                                            setMovingProposal(null);
+                                                                        }}
+                                                                        className="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200 transition-colors"
+                                                                    >
+                                                                        {targetDept.name}
+                                                                    </button>
+                                                                ))}
+                                                        </div>
                                                         <button
-                                                            onClick={() => onApprove(member.id)}
-                                                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white hover:bg-emerald-600 transition-colors shadow-sm"
+                                                            onClick={() => setMovingProposal(null)}
+                                                            className="px-2 py-1 text-xs text-gray-500 hover:text-gray-700"
                                                         >
-                                                            ✓ Setujui
+                                                            ✕
                                                         </button>
-                                                    )}
-                                                </div>
+                                                    </div>
+                                                )}
                                             </div>
                                         ))}
                                     </div>

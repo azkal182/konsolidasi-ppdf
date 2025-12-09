@@ -387,3 +387,69 @@ export function updateKeluarStatus(
         return oc;
     });
 }
+
+/**
+ * Get old committee members who haven't been proposed yet (belum diajukan)
+ */
+export function getBelumDiajukanMembers(
+    oldCommittee: OldCommittee[],
+    proposals: NewCommitteeProposal[],
+    persons: Person[],
+    departments: Department[]
+): OldCommitteeWithStatus[] {
+    const oldWithStatus = getOldCommitteeWithStatus(oldCommittee, proposals, persons, departments);
+    return oldWithStatus.filter(
+        (oc) => oc.migrationStatus.type === "belum_diajukan" && !oc.isKeluar
+    );
+}
+
+/**
+ * Add a new proposal for a person to a department
+ */
+export function addProposal(
+    proposals: NewCommitteeProposal[],
+    personId: string,
+    departmentId: string,
+    role: "ketua" | "anggota"
+): NewCommitteeProposal[] {
+    const newProposal: NewCommitteeProposal = {
+        id: `prop-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        personId,
+        departmentId,
+        roleNew: role,
+        status: "pending",
+    };
+    return [...proposals, newProposal];
+}
+
+/**
+ * Move a proposal to a different department
+ */
+export function moveProposalToDepartment(
+    proposals: NewCommitteeProposal[],
+    proposalId: string,
+    newDepartmentId: string
+): NewCommitteeProposal[] {
+    return proposals.map((p) => {
+        if (p.id === proposalId && p.status === "pending") {
+            return { ...p, departmentId: newDepartmentId };
+        }
+        return p;
+    });
+}
+
+/**
+ * Remove a proposal (reject it)
+ */
+export function rejectProposal(
+    proposals: NewCommitteeProposal[],
+    proposalId: string
+): NewCommitteeProposal[] {
+    return proposals.map((p) => {
+        if (p.id === proposalId) {
+            return { ...p, status: "ditolak" as const };
+        }
+        return p;
+    });
+}
+
