@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Master data for all people in the organization
+model Person {
+  id   String @id @default(cuid())
+  name String
+
+  oldCommittees         OldCommittee[]
+  newCommitteeProposals NewCommitteeProposal[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Master data for departments/asrama
+model Department {
+  id   String @id @default(cuid())
+  name String
+
+  oldCommittees         OldCommittee[]
+  newCommitteeProposals NewCommitteeProposal[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Old committee assignments (pengurus lama)
+model OldCommittee {
+  id           String  @id @default(cuid())
+  personId     String
+  departmentId String
+  roleOld      String  // "ketua" | "anggota"
+  isKeluar     Boolean @default(false)
+
+  person     Person     @relation(fields: [personId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([personId, departmentId])
+}
+
+// New committee proposals (usulan pengurus baru)
+model NewCommitteeProposal {
+  id           String @id @default(cuid())
+  personId     String
+  departmentId String
+  roleNew      String // "ketua" | "anggota"
+  status       String @default("pending") // "pending" | "disepakati" | "ditolak"
+
+  person     Person     @relation(fields: [personId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([personId, departmentId])
+}
