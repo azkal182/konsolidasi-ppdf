@@ -14,181 +14,69 @@ export function NewCommitteeView({ data, departments, onApprove, onMove }: NewCo
     const [movingProposal, setMovingProposal] = useState<string | null>(null);
 
     const getStatusBadge = (status: string, isContested: boolean, isKetua: boolean) => {
-        const baseClasses = "inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium";
-
-        // Ketua selalu disepakati
-        if (isKetua) {
-            return (
-                <span className={`${baseClasses} bg-emerald-100 text-emerald-700 border border-emerald-300`}>
-                    ✅ Ketua Tetap
-                </span>
-            );
-        }
-
-        if (isContested) {
-            return (
-                <span className={`${baseClasses} bg-amber-100 text-amber-700 border border-amber-300`}>
-                    ⚠️ Diperebutkan
-                </span>
-            );
-        }
-
+        if (isKetua) return <span className="px-1.5 py-0.5 rounded text-xs bg-emerald-100 text-emerald-700">Ketua</span>;
+        if (isContested) return <span className="px-1.5 py-0.5 rounded text-xs bg-amber-100 text-amber-700">Rebut</span>;
         switch (status) {
-            case "pending":
-                return (
-                    <span className={`${baseClasses} bg-yellow-100 text-yellow-700 border border-yellow-300`}>
-                        ⏳ Menunggu
-                    </span>
-                );
-            case "disepakati":
-                return (
-                    <span className={`${baseClasses} bg-emerald-100 text-emerald-700 border border-emerald-300`}>
-                        ✅ Disepakati
-                    </span>
-                );
-            case "ditolak":
-                return (
-                    <span className={`${baseClasses} bg-red-100 text-red-700 border border-red-300`}>
-                        ❌ Ditolak
-                    </span>
-                );
-            default:
-                return null;
+            case "pending": return <span className="px-1.5 py-0.5 rounded text-xs bg-yellow-100 text-yellow-700">Pending</span>;
+            case "disepakati": return <span className="px-1.5 py-0.5 rounded text-xs bg-emerald-100 text-emerald-700">OK</span>;
+            case "ditolak": return <span className="px-1.5 py-0.5 rounded text-xs bg-red-100 text-red-700">Tolak</span>;
+            default: return null;
         }
     };
 
     return (
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                    <span>📝</span>
-                    Usulan Pengurus Baru
-                </h2>
-                <p className="text-emerald-100 text-sm mt-1">
-                    Daftar usulan kepengurusan periode berikutnya
-                </p>
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow border border-white/20 overflow-hidden">
+            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-2">
+                <h2 className="text-sm font-bold text-white">📝 Usulan Pengurus Baru</h2>
             </div>
-
-            <div className="p-4 space-y-4">
-                {data.map((dept) => (
-                    <div
-                        key={dept.department.id}
-                        className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200 overflow-hidden"
-                    >
-                        {/* Department Header */}
-                        <div className="bg-gradient-to-r from-gray-700 to-gray-800 px-4 py-3">
-                            <h3 className="font-semibold text-white flex items-center gap-2">
-                                <span>🏢</span>
-                                {dept.department.name}
-                            </h3>
-                        </div>
-
-                        <div className="p-4 space-y-3">
-                            {/* Ketua Section */}
-                            <div>
-                                <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                                    👑 Ketua
-                                </h4>
-                                {dept.ketua ? (
-                                    <div className="flex items-center justify-between bg-white rounded-lg px-4 py-3 border border-gray-200 shadow-sm">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-semibold text-sm shadow">
-                                                {dept.ketua.person.name.charAt(0)}
-                                            </div>
-                                            <span className="font-medium text-gray-900">
-                                                {dept.ketua.person.name}
-                                            </span>
-                                        </div>
-                                        {getStatusBadge(dept.ketua.status, false, true)}
+            <div className="p-2 space-y-2 max-h-[800px] overflow-y-auto">
+                {data.some((dept) => dept.ketua || dept.anggota.length > 0) && data.map((dept) => (
+                    <div key={dept.department.id} className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
+                        <div className="bg-gray-700 px-2 py-1"><h3 className="font-medium text-white text-xs">🏢 {dept.department.name}</h3></div>
+                        <div className="p-2 space-y-1">
+                            <div className="text-xs text-gray-500 font-medium">👑 Ketua</div>
+                            {dept.ketua ? (
+                                <div className="flex items-center justify-between bg-white rounded px-2 py-1.5 border border-gray-200 text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-semibold text-xs">{dept.ketua.person.name.charAt(0)}</div>
+                                        <span className="font-medium text-gray-800 max-w-[300px]">{dept.ketua.person.name}</span>
                                     </div>
-                                ) : (
-                                    <div className="text-gray-400 text-sm italic px-4 py-3 bg-white rounded-lg border border-dashed border-gray-300">
-                                        Belum ada usulan ketua
-                                    </div>
-                                )}
-                            </div>
+                                    {getStatusBadge(dept.ketua.status, false, true)}
+                                </div>
+                            ) : <div className="text-gray-400 text-xs italic">-</div>}
 
-                            {/* Anggota Section */}
-                            <div>
-                                <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                                    👤 Anggota
-                                </h4>
-                                {dept.anggota.length > 0 ? (
-                                    <div className="space-y-2">
-                                        {dept.anggota.map((member) => (
-                                            <div
-                                                key={member.id}
-                                                className="bg-white rounded-lg px-4 py-3 border border-gray-200 shadow-sm"
-                                            >
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="h-9 w-9 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white font-semibold text-sm shadow">
-                                                            {member.person.name.charAt(0)}
-                                                        </div>
-                                                        <span className="font-medium text-gray-900">
-                                                            {member.person.name}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        {getStatusBadge(member.status, member.isContested, false)}
-                                                        {/* Tombol Setujui hanya untuk pending yang tidak contested */}
-                                                        {member.status === "pending" && !member.isContested && onApprove && (
-                                                            <button
-                                                                onClick={() => onApprove(member.id)}
-                                                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white hover:bg-emerald-600 transition-colors shadow-sm"
-                                                            >
-                                                                ✓ Setujui
-                                                            </button>
-                                                        )}
-                                                        {/* Tombol Pindah hanya untuk pending */}
-                                                        {member.status === "pending" && onMove && (
-                                                            <button
-                                                                onClick={() => setMovingProposal(movingProposal === member.id ? null : member.id)}
-                                                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors shadow-sm"
-                                                            >
-                                                                ↔ Pindah
-                                                            </button>
-                                                        )}
-                                                    </div>
+                            <div className="text-xs text-gray-500 font-medium mt-1">👤 Anggota ({dept.anggota.length})</div>
+                            {dept.anggota.length > 0 ? (
+                                <div className="space-y-1">
+                                    {dept.anggota.map((m, i) => (
+                                        <div key={m.id} className="bg-white rounded px-2 py-1.5 border border-gray-200 text-xs">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white font-semibold text-xs">{i + 1}</div>
+                                                    <span className="font-medium text-gray-800 max-w-[150px]">{m.person.name}</span>
                                                 </div>
-
-                                                {/* Move dropdown */}
-                                                {movingProposal === member.id && onMove && (
-                                                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
-                                                        <span className="text-sm text-gray-600">Pindahkan ke:</span>
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {departments
-                                                                .filter((d) => d.id !== dept.department.id)
-                                                                .map((targetDept) => (
-                                                                    <button
-                                                                        key={targetDept.id}
-                                                                        onClick={() => {
-                                                                            onMove(member.id, targetDept.id);
-                                                                            setMovingProposal(null);
-                                                                        }}
-                                                                        className="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200 transition-colors"
-                                                                    >
-                                                                        {targetDept.name}
-                                                                    </button>
-                                                                ))}
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setMovingProposal(null)}
-                                                            className="px-2 py-1 text-xs text-gray-500 hover:text-gray-700"
-                                                        >
-                                                            ✕
-                                                        </button>
-                                                    </div>
-                                                )}
+                                                <div className="flex items-center gap-1">
+                                                    {getStatusBadge(m.status, m.isContested, false)}
+                                                    {m.status === "pending" && !m.isContested && onApprove && (
+                                                        <button onClick={() => onApprove(m.id)} className="px-1.5 py-0.5 rounded text-xs bg-emerald-500 text-white hover:bg-emerald-600">✓</button>
+                                                    )}
+                                                    {m.status === "pending" && onMove && (
+                                                        <button onClick={() => setMovingProposal(movingProposal === m.id ? null : m.id)} className="px-1.5 py-0.5 rounded text-xs bg-blue-500 text-white hover:bg-blue-600">↔</button>
+                                                    )}
+                                                </div>
                                             </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-gray-400 text-sm italic px-4 py-3 bg-white rounded-lg border border-dashed border-gray-300">
-                                        Belum ada usulan anggota
-                                    </div>
-                                )}
-                            </div>
+                                            {movingProposal === m.id && onMove && (
+                                                <div className="mt-1 pt-1 border-t border-gray-100 flex flex-wrap gap-1">
+                                                    {departments.filter((d) => d.id !== dept.department.id).map((d) => (
+                                                        <button key={d.id} onClick={() => { onMove(m.id, d.id); setMovingProposal(null); }} className="px-1.5 py-0.5 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">{d.name.replace("Departemen ", "")}</button>
+                                                    ))}
+                                                    <button onClick={() => setMovingProposal(null)} className="px-1 text-xs text-gray-400">✕</button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : <div className="text-gray-400 text-xs italic">-</div>}
                         </div>
                     </div>
                 ))}
