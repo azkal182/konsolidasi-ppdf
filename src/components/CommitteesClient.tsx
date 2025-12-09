@@ -94,19 +94,19 @@ export function CommitteesClient({
     const contestedCount = contestedPersons.length;
     const disepakatiCount = proposals.filter((p) => p.status === "disepakati").length;
 
-    const getPersonName = (personId: string) => persons.find((p) => p.id === personId)?.name || "Unknown";
-    const getDeptName = (deptId: string) => departments.find((d) => d.id === deptId)?.name || "Unknown";
-    const getProposalDetails = (proposalId: string) => {
+    const getPersonName = useCallback((personId: string) => persons.find((p) => p.id === personId)?.name || "Unknown", [persons]);
+    const getDeptName = useCallback((deptId: string) => departments.find((d) => d.id === deptId)?.name || "Unknown", [departments]);
+    const getProposalDetails = useCallback((proposalId: string) => {
         const proposal = proposals.find((p) => p.id === proposalId);
         if (!proposal) return null;
         return { personName: getPersonName(proposal.personId), deptName: getDeptName(proposal.departmentId) };
-    };
+    }, [proposals, getPersonName, getDeptName]);
 
     // Handlers
     const handleApproveRequest = useCallback((proposalId: string) => {
         const details = getProposalDetails(proposalId);
         if (details) setModalAction({ type: "approve", proposalId, personName: details.personName });
-    }, [proposals, persons]);
+    }, [getProposalDetails]);
 
     const handleApproveConfirm = useCallback(() => {
         if (modalAction?.type === "approve") {
@@ -120,7 +120,7 @@ export function CommitteesClient({
 
     const handleDecideRequest = useCallback((personId: string, winningDepartmentId: string) => {
         setModalAction({ type: "decide", personId, personName: getPersonName(personId), deptId: winningDepartmentId, deptName: getDeptName(winningDepartmentId) });
-    }, [persons, departments]);
+    }, [getPersonName, getDeptName]);
 
     const handleDecideConfirm = useCallback(() => {
         if (modalAction?.type === "decide") {
@@ -140,7 +140,7 @@ export function CommitteesClient({
         if (proposal) {
             setModalAction({ type: "move", proposalId, personName: getPersonName(proposal.personId), fromDept: getDeptName(proposal.departmentId), toDept: getDeptName(newDepartmentId), toDeptId: newDepartmentId });
         }
-    }, [proposals, persons, departments]);
+    }, [proposals, getPersonName, getDeptName]);
 
     const handleMoveConfirm = useCallback(() => {
         if (modalAction?.type === "move") {
@@ -154,7 +154,7 @@ export function CommitteesClient({
 
     const handleAddProposalRequest = useCallback((personId: string, departmentId: string) => {
         setModalAction({ type: "addProposal", personId, personName: getPersonName(personId), deptId: departmentId, deptName: getDeptName(departmentId) });
-    }, [persons, departments]);
+    }, [getPersonName, getDeptName]);
 
     const handleAddProposalConfirm = useCallback(() => {
         if (modalAction?.type === "addProposal") {
