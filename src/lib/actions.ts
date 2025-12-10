@@ -63,6 +63,15 @@ export async function approveProposalAction(proposalId: string): Promise<void> {
     revalidatePath("/committees");
 }
 
+// Reject a single proposal
+export async function rejectProposalAction(proposalId: string): Promise<void> {
+    await prisma.newCommitteeProposal.update({
+        where: { id: proposalId },
+        data: { status: "ditolak" },
+    });
+    revalidatePath("/committees");
+}
+
 // Decide winner for contested person
 export async function decideForPersonAction(
     personId: string,

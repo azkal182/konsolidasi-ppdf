@@ -20,6 +20,7 @@ import {
 
 import {
     approveProposalAction,
+    rejectProposalAction,
     decideForPersonAction,
     moveProposalAction,
     addProposalAction,
@@ -37,6 +38,7 @@ import type {
 
 type ModalAction =
     | { type: "approve"; proposalId: string; personName: string }
+    | { type: "reject"; proposalId: string; personName: string }
     | { type: "approveAll"; count: number }
     | { type: "decide"; personId: string; personName: string; deptName: string; deptId: string }
     | { type: "finalize" }
@@ -114,6 +116,21 @@ export function CommitteesClient({
             setProposals((prev) => prev.map((p) => (p.id === proposalId ? { ...p, status: "disepakati" as const } : p)));
             setIsFinalized(false); setValidationResult(null);
             startTransition(async () => { await approveProposalAction(proposalId); });
+        }
+        setModalAction(null);
+    }, [modalAction]);
+
+    const handleRejectRequest = useCallback((proposalId: string) => {
+        const details = getProposalDetails(proposalId);
+        if (details) setModalAction({ type: "reject", proposalId, personName: details.personName });
+    }, [getProposalDetails]);
+
+    const handleRejectConfirm = useCallback(() => {
+        if (modalAction?.type === "reject") {
+            const { proposalId } = modalAction;
+            setProposals((prev) => prev.map((p) => (p.id === proposalId ? { ...p, status: "ditolak" as const } : p)));
+            setIsFinalized(false); setValidationResult(null);
+            startTransition(async () => { await rejectProposalAction(proposalId); });
         }
         setModalAction(null);
     }, [modalAction]);
@@ -201,6 +218,7 @@ export function CommitteesClient({
         if (!modalAction) return null;
         switch (modalAction.type) {
             case "approve": return { title: "Konfirmasi", message: `Setujui ${modalAction.personName}?`, variant: "success" as const, confirmText: "Setujui", onConfirm: handleApproveConfirm };
+            case "reject": return { title: "Tolak", message: `Tolak ${modalAction.personName}?`, variant: "danger" as const, confirmText: "Tolak", onConfirm: handleRejectConfirm };
             case "approveAll": return { title: "Setujui Semua", message: `Setujui ${modalAction.count} usulan?`, variant: "success" as const, confirmText: "Setujui Semua", onConfirm: handleApproveAllConfirm };
             case "decide": return { title: "Keputusan", message: `${modalAction.personName} → ${modalAction.deptName}?`, variant: "default" as const, confirmText: "Putuskan", onConfirm: handleDecideConfirm };
             case "finalize": return { title: "Finalisasi", message: "Finalisasi rapat?", variant: "success" as const, confirmText: "Finalisasi", onConfirm: handleFinalizeConfirm };
@@ -263,7 +281,7 @@ export function CommitteesClient({
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                     <OldCommitteeTable data={oldCommitteeWithStatus} departments={departments} />
-                    <NewCommitteeView data={proposalsByDepartment} departments={departments} onApprove={handleApproveRequest} onMove={handleMoveRequest} />
+                    <NewCommitteeView data={proposalsByDepartment} departments={departments} onApprove={handleApproveRequest} onReject={handleRejectRequest} onMove={handleMoveRequest} />
                 </div>
 
                 {belumDiajukan.length > 0 && <div className="mb-4"><BelumDiajukanList data={belumDiajukan} departments={departments} onAddProposal={handleAddProposalRequest} /></div>}

@@ -51,7 +51,7 @@ export function OldCommitteeTable({ data, departments }: OldCommitteeTableProps)
                 <h2 className="text-sm font-bold text-white">📋 Pengurus Lama</h2>
             </div>
             <div className="p-2 space-y-2 max-h-[800px] overflow-y-auto">
-                {groupedByDept.map((group) => (
+                {groupedByDept.filter((dept) => dept.ketua).map((group) => (
                     <div key={group.department.id} className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
                         <div className="bg-gray-700 px-2 py-1"><h3 className="font-medium text-white text-xs">🏢 {group.department.name}</h3></div>
                         <div className="p-2 space-y-1">

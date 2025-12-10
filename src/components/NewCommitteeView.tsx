@@ -7,10 +7,11 @@ interface NewCommitteeViewProps {
     data: DepartmentProposals[];
     departments: Department[];
     onApprove?: (proposalId: string) => void;
+    onReject?: (proposalId: string) => void;
     onMove?: (proposalId: string, newDepartmentId: string) => void;
 }
 
-export function NewCommitteeView({ data, departments, onApprove, onMove }: NewCommitteeViewProps) {
+export function NewCommitteeView({ data, departments, onApprove, onReject, onMove }: NewCommitteeViewProps) {
     const [movingProposal, setMovingProposal] = useState<string | null>(null);
 
     const getStatusBadge = (status: string, isContested: boolean, isKetua: boolean) => {
@@ -30,7 +31,7 @@ export function NewCommitteeView({ data, departments, onApprove, onMove }: NewCo
                 <h2 className="text-sm font-bold text-white">📝 Usulan Pengurus Baru</h2>
             </div>
             <div className="p-2 space-y-2 max-h-[800px] overflow-y-auto">
-                {data.some((dept) => dept.ketua || dept.anggota.length > 0) && data.map((dept) => (
+                {data.filter((dept) => dept.ketua).map((dept) => (
                     <div key={dept.department.id} className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
                         <div className="bg-gray-700 px-2 py-1"><h3 className="font-medium text-white text-xs">🏢 {dept.department.name}</h3></div>
                         <div className="p-2 space-y-1">
@@ -59,6 +60,9 @@ export function NewCommitteeView({ data, departments, onApprove, onMove }: NewCo
                                                     {getStatusBadge(m.status, m.isContested, false)}
                                                     {m.status === "pending" && !m.isContested && onApprove && (
                                                         <button onClick={() => onApprove(m.id)} className="px-1.5 py-0.5 rounded text-xs bg-emerald-500 text-white hover:bg-emerald-600">✓</button>
+                                                    )}
+                                                    {m.status === "pending" && !m.isContested && onReject && (
+                                                        <button onClick={() => onReject(m.id)} className="px-1.5 py-0.5 rounded text-xs bg-red-500 text-white hover:bg-red-600">✕</button>
                                                     )}
                                                     {m.status === "pending" && onMove && (
                                                         <button onClick={() => setMovingProposal(movingProposal === m.id ? null : m.id)} className="px-1.5 py-0.5 rounded text-xs bg-blue-500 text-white hover:bg-blue-600">↔</button>

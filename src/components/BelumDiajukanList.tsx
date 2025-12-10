@@ -19,7 +19,7 @@ export function BelumDiajukanList({ data, departments, onAddProposal }: BelumDia
             <div className="bg-gradient-to-r from-gray-600 to-gray-700 px-3 py-2">
                 <h2 className="text-sm font-bold text-white">📋 Belum Diajukan ({data.length})</h2>
             </div>
-            <div className="p-2 space-y-1">
+            <div className="p-2 space-y-1 max-h-[300px] overflow-y-auto">
                 {data.map((m) => (
                     <div key={`${m.personId}-${m.departmentId}`} className="flex items-center justify-between bg-gray-50 rounded px-2 py-1.5 border border-gray-200 text-xs">
                         <div className="flex items-center gap-2">
